@@ -114,20 +114,30 @@ classDiagram
    - Pens require configuring multiple nested objects (`Color` -> `Ink` -> `Refill` -> `BallPen`). The `PenFactory` simplifies client interactions by securely returning properly constructed pens based on simple type requests.
 
 ---
+ in my Object-Oriented Design for a Pen System. My main goal was to model physical reality closely while keeping the design simple and utilizing OOP principles like Composition and Interface Segregation. 
 
-my Object-Oriented Design for a generic Pen System. My main goal with this architecture was to closely model physical reality while adhering to the principles of simplicity, composition, and interface segregation.
+Here is the step-by-step breakdown of how I designed the system from the ground up:
 
-**Core Entities & Hierarchy:**
-"At the top of the hierarchy is the `Pen` interface, which guarantees four actions: you can `write` with it, ask for its `color`, `brand`, and `name`. To avoid code duplication for basic properties, I introduced an abstract `BasePen` class that handles the static fields like brand and name. 
-Then, I branched out into specific concrete classes: `BallPen`, `GelPen`, `FountainPen`, and `Marker`."
+1. **Defining the Base Components:**
+   - I started by defining the smallest physical building blocks. I created Enums for `Color`, `NibType`, and `MarkerType` to keep the properties standardized and type-safe.
+   - Then, I created simple data classes for `Ink` (holding color and density) and `Nib` (holding radius and type).
 
-**Designing the Mechanics (Composition):**
-"The most interesting part of designing a pen is figuring out how the ink and the nib fit together, because it's different for every pen. Early on, I realized inheritance wouldn't work well here, so I leaned heavily into Composition. 
-A Ball Pen and a Gel Pen both take a `Refill`. So I created a `Refill` class that holds two instances: an `Ink` object and a `Nib` object. 
-A Fountain Pen, however, is structurally different! In reality, its nib is permanently attached to the pen body, and you only swap the cartridge. So, my `FountainPen` class takes a fixed `Nib` directly, and holds an `InkCartridge` object—which only contains `Ink`."
+2. **Setting up the Core Pen Abstraction:**
+   - I created a `Pen` interface that guarantees every pen can `write()`, and return its `color()`, `brand()`, and `name()`. 
+   - Since every pen shares the concept of having a brand and a name, I created an abstract class `BasePen` to avoid rewriting that core boilerplate data for every specific pen class.
 
-**Interface Segregation:**
-"To handle swapping ink safely, I implemented a `Refillable` interface. Instead of putting a `setRefill()` method directly into the `Pen` interface—which would have forced non-refillable pens like markers to implement a useless method—I separated it. Only `BallPen` and `GelPen` implement `Refillable`."
+3. **Handling the Ink Mechanics via Composition:**
+   - This was a crucial design choice. Instead of using complex inheritance, I leaned heavily into Composition because different pens handle ink completely differently.
+   - For Ball Pens and Gel Pens, I created a `Refill` class. A Refill is composed of both an `Ink` object and a `Nib` object.
+   - For a Fountain Pen, the real-world nib is permanently attached to the pen body, and you only change the ink cartridge. So, my `FountainPen` class takes a fixed `Nib` directly, and holds an `InkCartridge` class—which strictly contains `Ink`.
+
+4. **Designing the Concrete Pens:**
+   - Next, I created the specific concrete pen classes: `BallPen`, `GelPen`, `FountainPen`, and `Marker`. 
+   - Each pen implements its own `write()` behavior directly so that the core writing logic remains simple and straightforward.
+
+5. **Applying Interface Segregation:**
+   - Not all pens in the real world are refillable (like standard Markers). If I put a `setRefill()` method in the main `Pen` interface, Markers would be forced to implement a method they don't use.
+   - To solve this, I applied the Interface Segregation Principle by creating a standalone `Refillable` interface. Only `BallPen` and `GelPen` implement this interface, allowing clients to know safely if a pen can be refilled.
 
 **Conclusion:**
-"By avoiding over-engineering and sticking to clear, direct composition, this design mimics real life nicely. Each pen natively executes its own writing logic, and replacing a color is as simple as constructing a new component and calling `setRefill()`. Thank you, I can take questions now."
+By organizing the system this way from the ground up, I avoided over-engineering. The code clearly mimics real-world pens, remains easy to read, and introducing new pen types in the future will be highly extensible. Thank you, I can take any questions now."
